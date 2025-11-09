@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 class AnimePageGenres extends StatelessWidget {
   final AnimeDetail anime;
 
-  const AnimePageGenres({Key key, this.anime}) : super(key: key);
+  const AnimePageGenres({Key? key, this.anime}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +14,7 @@ class AnimePageGenres extends StatelessWidget {
       genreString += element.name + "  ";
     });
     return Container(
-      color: themeData.accentColor,
+      color: themeData.colorScheme.secondary,
       child: ExpansionTile(
         title: Text("o"),
         leading: Text(
@@ -27,7 +27,7 @@ class AnimePageGenres extends StatelessWidget {
           ListTile(
             title: Text(
               genreString,
-              style: TextStyle(fontSize: 16.0, color: Colors.white),
+              style: const TextStyle(fontSize: 16.0, color: Colors.white),
             ),
           ),
         ],

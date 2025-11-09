@@ -25,7 +25,7 @@ class GenreItem extends StatelessWidget {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
-                color: selected ? Colors.grey[700] : themeData.accentColor,
+                color: selected ? Colors.grey[700] : themeData.colorScheme.secondary,
               ),
               child: Text(
                 name,

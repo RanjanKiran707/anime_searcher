@@ -5,7 +5,7 @@ import 'package:velocity_x/velocity_x.dart';
 
 class AnimePageReviews extends StatelessWidget {
   const AnimePageReviews({
-    Key key,
+    Key? key,
     @required this.reviews,
   }) : super(key: key);
 
@@ -14,7 +14,7 @@ class AnimePageReviews extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: themeData.accentColor,
+      color: themeData.colorScheme.secondary,
       child: ExpansionTile(
         title: Text("o"),
         leading: Text(

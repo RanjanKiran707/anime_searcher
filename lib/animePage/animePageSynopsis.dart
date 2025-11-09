@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 class AnimePageSynopsis extends StatelessWidget {
   const AnimePageSynopsis({
-    Key key,
+    Key? key,
     @required this.anime,
   }) : super(key: key);
 
@@ -13,7 +13,7 @@ class AnimePageSynopsis extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: themeData.accentColor,
+      color: themeData.colorScheme.secondary,
       child: ExpansionTile(
         title: Text("o"),
         leading: Text(
@@ -26,7 +26,7 @@ class AnimePageSynopsis extends StatelessWidget {
           ListTile(
             title: Text(
               anime.synopsis,
-              style: TextStyle(fontSize: 16.0, color: Colors.white),
+              style: const TextStyle(fontSize: 16.0, color: Colors.white),
             ),
           ),
         ],

@@ -4,16 +4,33 @@
 
 import 'dart:convert';
 
+class AnimeDetailResponse {
+  AnimeDetailResponse({
+    required this.data,
+  });
+
+  AnimeDetail data;
+
+  factory AnimeDetailResponse.fromRawJson(String str) => AnimeDetailResponse.fromJson(json.decode(str));
+
+  String toRawJson() => json.encode(toJson());
+
+  factory AnimeDetailResponse.fromJson(Map<String, dynamic> json) => AnimeDetailResponse(
+        data: AnimeDetail.fromJson(json["data"]),
+      );
+
+  Map<String, dynamic> toJson() => {
+        "data": data.toJson(),
+      };
+}
+
 class AnimeDetail {
   AnimeDetail({
-    this.requestHash,
-    this.requestCached,
-    this.requestCacheExpiry,
-    this.malId,
-    this.url,
-    this.imageUrl,
-    this.trailerUrl,
-    this.title,
+    required this.malId,
+    required this.url,
+    required this.images,
+    required this.trailer,
+    required this.title,
     this.titleEnglish,
     this.titleJapanese,
     this.titleSynonyms,
@@ -33,79 +50,87 @@ class AnimeDetail {
     this.favorites,
     this.synopsis,
     this.background,
-    this.premiered,
+    this.season,
+    this.year,
     this.broadcast,
-    this.related,
+    this.relations,
     this.producers,
     this.licensors,
     this.studios,
     this.genres,
-    this.openingThemes,
-    this.endingThemes,
+    this.themes,
   });
 
-  String requestHash;
-  bool requestCached;
-  int requestCacheExpiry;
   int malId;
   String url;
-  String imageUrl;
-  String trailerUrl;
+  Images images;
+  Trailer trailer;
   String title;
-  String titleEnglish;
-  String titleJapanese;
-  List<dynamic> titleSynonyms;
-  String type;
-  String source;
-  int episodes;
-  String status;
-  bool airing;
-  Aired aired;
-  String duration;
-  String rating;
-  double score;
-  int scoredBy;
-  int rank;
-  int popularity;
-  int members;
-  int favorites;
-  String synopsis;
-  dynamic background;
-  String premiered;
-  String broadcast;
-  Related related;
-  List<Genre> producers;
-  List<Genre> licensors;
-  List<Genre> studios;
-  List<Genre> genres;
-  List<String> openingThemes;
-  List<String> endingThemes;
+  String? titleEnglish;
+  String? titleJapanese;
+  List<String>? titleSynonyms;
+  String? type;
+  String? source;
+  int? episodes;
+  String? status;
+  bool? airing;
+  Aired? aired;
+  String? duration;
+  String? rating;
+  double? score;
+  int? scoredBy;
+  int? rank;
+  int? popularity;
+  int? members;
+  int? favorites;
+  String? synopsis;
+  String? background;
+  String? season;
+  int? year;
+  Broadcast? broadcast;
+  List<Relation>? relations;
+  List<Producer>? producers;
+  List<Producer>? licensors;
+  List<Producer>? studios;
+  List<Genre>? genres;
+  List<Genre>? themes;
 
-  factory AnimeDetail.fromRawJson(String str) => AnimeDetail.fromJson(json.decode(str));
+  // Helper getters for backwards compatibility
+  String get imageUrl => images.jpg.imageUrl ?? '';
+  String get trailerUrl => trailer.url ?? '';
+  String get premiered => season != null && year != null ? '$season $year' : '';
+  Related get related => Related(relations: relations ?? []);
+  List<String> get openingThemes => [];
+  List<String> get endingThemes => [];
+
+  factory AnimeDetail.fromRawJson(String str) {
+    final json = jsonDecode(str);
+    if (json.containsKey("data")) {
+      return AnimeDetailResponse.fromJson(json).data;
+    }
+    return AnimeDetail.fromJson(json);
+  }
 
   String toRawJson() => json.encode(toJson());
 
   factory AnimeDetail.fromJson(Map<String, dynamic> json) => AnimeDetail(
-        requestHash: json["request_hash"],
-        requestCached: json["request_cached"],
-        requestCacheExpiry: json["request_cache_expiry"],
         malId: json["mal_id"],
         url: json["url"],
-        imageUrl: json["image_url"],
-        trailerUrl: json["trailer_url"],
+        images: Images.fromJson(json["images"]),
+        trailer: Trailer.fromJson(json["trailer"] ?? {}),
         title: json["title"],
         titleEnglish: json["title_english"],
         titleJapanese: json["title_japanese"],
-        titleSynonyms: List<dynamic>.from(json["title_synonyms"].map((x) => x)),
+        titleSynonyms: json["title_synonyms"] != null ? List<String>.from(json["title_synonyms"]) : null,
         type: json["type"],
         source: json["source"],
         episodes: json["episodes"],
         status: json["status"],
         airing: json["airing"],
-        aired: Aired.fromJson(json["aired"]),
+        aired: json["aired"] != null ? Aired.fromJson(json["aired"]) : null,
         duration: json["duration"],
         rating: json["rating"],
-        score: json["score"].toDouble(),
+        score: json["score"]?.toDouble(),
         scoredBy: json["scored_by"],
         rank: json["rank"],
         popularity: json["popularity"],
@@ -113,35 +138,32 @@ class AnimeDetail {
         favorites: json["favorites"],
         synopsis: json["synopsis"],
         background: json["background"],
-        premiered: json["premiered"],
-        broadcast: json["broadcast"],
-        related: Related.fromJson(json["related"]),
-        producers: List<Genre>.from(json["producers"].map((x) => Genre.fromJson(x))),
-        licensors: List<Genre>.from(json["licensors"].map((x) => Genre.fromJson(x))),
-        studios: List<Genre>.from(json["studios"].map((x) => Genre.fromJson(x))),
-        genres: List<Genre>.from(json["genres"].map((x) => Genre.fromJson(x))),
-        openingThemes: List<String>.from(json["opening_themes"].map((x) => x)),
-        endingThemes: List<String>.from(json["ending_themes"].map((x) => x)),
+        season: json["season"],
+        year: json["year"],
+        broadcast: json["broadcast"] != null ? Broadcast.fromJson(json["broadcast"]) : null,
+        relations: json["relations"] != null ? List<Relation>.from(json["relations"].map((x) => Relation.fromJson(x))) : null,
+        producers: json["producers"] != null ? List<Producer>.from(json["producers"].map((x) => Producer.fromJson(x))) : null,
+        licensors: json["licensors"] != null ? List<Producer>.from(json["licensors"].map((x) => Producer.fromJson(x))) : null,
+        studios: json["studios"] != null ? List<Producer>.from(json["studios"].map((x) => Producer.fromJson(x))) : null,
+        genres: json["genres"] != null ? List<Genre>.from(json["genres"].map((x) => Genre.fromJson(x))) : null,
+        themes: json["themes"] != null ? List<Genre>.from(json["themes"].map((x) => Genre.fromJson(x))) : null,
       );
 
   Map<String, dynamic> toJson() => {
-        "request_hash": requestHash,
-        "request_cached": requestCached,
-        "request_cache_expiry": requestCacheExpiry,
         "mal_id": malId,
         "url": url,
-        "image_url": imageUrl,
-        "trailer_url": trailerUrl,
+        "images": images.toJson(),
+        "trailer": trailer.toJson(),
         "title": title,
         "title_english": titleEnglish,
         "title_japanese": titleJapanese,
-        "title_synonyms": List<dynamic>.from(titleSynonyms.map((x) => x)),
+        "title_synonyms": titleSynonyms,
         "type": type,
         "source": source,
         "episodes": episodes,
         "status": status,
         "airing": airing,
-        "aired": aired.toJson(),
+        "aired": aired?.toJson(),
         "duration": duration,
         "rating": rating,
         "score": score,
@@ -152,15 +174,83 @@ class AnimeDetail {
         "favorites": favorites,
         "synopsis": synopsis,
         "background": background,
-        "premiered": premiered,
-        "broadcast": broadcast,
-        "related": related.toJson(),
-        "producers": List<dynamic>.from(producers.map((x) => x.toJson())),
-        "licensors": List<dynamic>.from(licensors.map((x) => x.toJson())),
-        "studios": List<dynamic>.from(studios.map((x) => x.toJson())),
-        "genres": List<dynamic>.from(genres.map((x) => x.toJson())),
-        "opening_themes": List<dynamic>.from(openingThemes.map((x) => x)),
-        "ending_themes": List<dynamic>.from(endingThemes.map((x) => x)),
+        "season": season,
+        "year": year,
+        "broadcast": broadcast?.toJson(),
+        "relations": relations?.map((x) => x.toJson()).toList(),
+        "producers": producers?.map((x) => x.toJson()).toList(),
+        "licensors": licensors?.map((x) => x.toJson()).toList(),
+        "studios": studios?.map((x) => x.toJson()).toList(),
+        "genres": genres?.map((x) => x.toJson()).toList(),
+        "themes": themes?.map((x) => x.toJson()).toList(),
+      };
+}
+
+class Images {
+  Images({
+    required this.jpg,
+    required this.webp,
+  });
+
+  ImageFormat jpg;
+  ImageFormat webp;
+
+  factory Images.fromJson(Map<String, dynamic> json) => Images(
+        jpg: ImageFormat.fromJson(json["jpg"]),
+        webp: ImageFormat.fromJson(json["webp"]),
+      );
+
+  Map<String, dynamic> toJson() => {
+        "jpg": jpg.toJson(),
+        "webp": webp.toJson(),
+      };
+}
+
+class ImageFormat {
+  ImageFormat({
+    this.imageUrl,
+    this.smallImageUrl,
+    this.largeImageUrl,
+  });
+
+  String? imageUrl;
+  String? smallImageUrl;
+  String? largeImageUrl;
+
+  factory ImageFormat.fromJson(Map<String, dynamic> json) => ImageFormat(
+        imageUrl: json["image_url"],
+        smallImageUrl: json["small_image_url"],
+        largeImageUrl: json["large_image_url"],
+      );
+
+  Map<String, dynamic> toJson() => {
+        "image_url": imageUrl,
+        "small_image_url": smallImageUrl,
+        "large_image_url": largeImageUrl,
+      };
+}
+
+class Trailer {
+  Trailer({
+    this.youtubeId,
+    this.url,
+    this.embedUrl,
+  });
+
+  String? youtubeId;
+  String? url;
+  String? embedUrl;
+
+  factory Trailer.fromJson(Map<String, dynamic> json) => Trailer(
+        youtubeId: json["youtube_id"],
+        url: json["url"],
+        embedUrl: json["embed_url"],
+      );
+
+  Map<String, dynamic> toJson() => {
+        "youtube_id": youtubeId,
+        "url": url,
+        "embed_url": embedUrl,
       };
 }
 
@@ -169,30 +259,24 @@ class Aired {
     this.from,
     this.to,
     this.prop,
-    this.string,
   });
 
-  DateTime from;
-  DateTime to;
-  Prop prop;
-  String string;
+  DateTime? from;
+  DateTime? to;
+  Prop? prop;
 
-  factory Aired.fromRawJson(String str) => Aired.fromJson(json.decode(str));
-
-  String toRawJson() => json.encode(toJson());
+  String get string => from != null ? from.toString() : '';
 
   factory Aired.fromJson(Map<String, dynamic> json) => Aired(
-        from: DateTime.parse(json["from"]),
-        to: DateTime.parse(json["to"]),
-        prop: Prop.fromJson(json["prop"]),
-        string: json["string"],
+        from: json["from"] != null ? DateTime.parse(json["from"]) : null,
+        to: json["to"] != null ? DateTime.parse(json["to"]) : null,
+        prop: json["prop"] != null ? Prop.fromJson(json["prop"]) : null,
       );
 
   Map<String, dynamic> toJson() => {
-        "from": from.toIso8601String(),
-        "to": to.toIso8601String(),
-        "prop": prop.toJson(),
-        "string": string,
+        "from": from?.toIso8601String(),
+        "to": to?.toIso8601String(),
+        "prop": prop?.toJson(),
       };
 }
 
@@ -202,40 +286,32 @@ class Prop {
     this.to,
   });
 
-  From from;
-  From to;
-
-  factory Prop.fromRawJson(String str) => Prop.fromJson(json.decode(str));
-
-  String toRawJson() => json.encode(toJson());
+  DateDetails? from;
+  DateDetails? to;
 
   factory Prop.fromJson(Map<String, dynamic> json) => Prop(
-        from: From.fromJson(json["from"]),
-        to: From.fromJson(json["to"]),
+        from: json["from"] != null ? DateDetails.fromJson(json["from"]) : null,
+        to: json["to"] != null ? DateDetails.fromJson(json["to"]) : null,
       );
 
   Map<String, dynamic> toJson() => {
-        "from": from.toJson(),
-        "to": to.toJson(),
+        "from": from?.toJson(),
+        "to": to?.toJson(),
       };
 }
 
-class From {
-  From({
+class DateDetails {
+  DateDetails({
     this.day,
     this.month,
     this.year,
   });
 
-  int day;
-  int month;
-  int year;
+  int? day;
+  int? month;
+  int? year;
 
-  factory From.fromRawJson(String str) => From.fromJson(json.decode(str));
-
-  String toRawJson() => json.encode(toJson());
-
-  factory From.fromJson(Map<String, dynamic> json) => From(
+  factory DateDetails.fromJson(Map<String, dynamic> json) => DateDetails(
         day: json["day"],
         month: json["month"],
         year: json["year"],
@@ -248,91 +324,173 @@ class From {
       };
 }
 
-class Genre {
-  Genre({
-    this.malId,
-    this.type,
-    this.name,
-    this.url,
+class Broadcast {
+  Broadcast({
+    this.day,
+    this.time,
+    this.timezone,
+    this.string,
+  });
+
+  String? day;
+  String? time;
+  String? timezone;
+  String? string;
+
+  factory Broadcast.fromJson(Map<String, dynamic> json) => Broadcast(
+        day: json["day"],
+        time: json["time"],
+        timezone: json["timezone"],
+        string: json["string"],
+      );
+
+  Map<String, dynamic> toJson() => {
+        "day": day,
+        "time": time,
+        "timezone": timezone,
+        "string": string,
+      };
+}
+
+class Relation {
+  Relation({
+    required this.relation,
+    required this.entry,
+  });
+
+  String relation;
+  List<RelationEntry> entry;
+
+  factory Relation.fromJson(Map<String, dynamic> json) => Relation(
+        relation: json["relation"],
+        entry: List<RelationEntry>.from(json["entry"].map((x) => RelationEntry.fromJson(x))),
+      );
+
+  Map<String, dynamic> toJson() => {
+        "relation": relation,
+        "entry": entry.map((x) => x.toJson()).toList(),
+      };
+}
+
+class RelationEntry {
+  RelationEntry({
+    required this.malId,
+    required this.type,
+    required this.name,
+    required this.url,
   });
 
   int malId;
-  Type type;
+  String type;
   String name;
   String url;
 
-  factory Genre.fromRawJson(String str) => Genre.fromJson(json.decode(str));
-
-  String toRawJson() => json.encode(toJson());
-
-  factory Genre.fromJson(Map<String, dynamic> json) => Genre(
+  factory RelationEntry.fromJson(Map<String, dynamic> json) => RelationEntry(
         malId: json["mal_id"],
-        type: typeValues.map[json["type"]],
+        type: json["type"],
         name: json["name"],
         url: json["url"],
       );
 
   Map<String, dynamic> toJson() => {
         "mal_id": malId,
-        "type": typeValues.reverse[type],
+        "type": type,
         "name": name,
         "url": url,
       };
 }
 
-enum Type { ANIME, MANGA }
-
-final typeValues = EnumValues({"anime": Type.ANIME, "manga": Type.MANGA});
-
+// Backwards compatibility wrapper
 class Related {
   Related({
-    this.adaptation,
-    this.sideStory,
-    this.summary,
-    this.prequel,
-    this.other,
-    this.sequel,
+    required this.relations,
   });
 
-  List<Genre> adaptation;
-  List<Genre> sideStory;
-  List<Genre> summary;
-  List<Genre> prequel;
-  List<Genre> sequel;
-  List<Genre> other;
+  List<Relation> relations;
 
-  factory Related.fromRawJson(String str) => Related.fromJson(json.decode(str));
+  List<Genre>? get adaptation => _getRelationEntries("Adaptation");
+  List<Genre>? get sideStory => _getRelationEntries("Side story");
+  List<Genre>? get summary => _getRelationEntries("Summary");
+  List<Genre>? get prequel => _getRelationEntries("Prequel");
+  List<Genre>? get sequel => _getRelationEntries("Sequel");
+  List<Genre>? get other => _getRelationEntries("Other");
 
-  String toRawJson() => json.encode(toJson());
+  List<Genre>? _getRelationEntries(String relationType) {
+    final relation = relations.where((r) => r.relation == relationType).firstOrNull;
+    if (relation == null) return null;
+    return relation.entry.map((e) => Genre(
+      malId: e.malId,
+      type: e.type,
+      name: e.name,
+      url: e.url,
+    )).toList();
+  }
 
-  factory Related.fromJson(Map<String, dynamic> json) => Related(
-        adaptation: json["Adaptation"] == null ? null : List<Genre>.from(json["Adaptation"].map((x) => Genre.fromJson(x))),
-        sideStory: json["Side story"] == null ? null : List<Genre>.from(json["Side story"].map((x) => Genre.fromJson(x))),
-        summary: json["Summary"] == null ? null : List<Genre>.from(json["Summary"].map((x) => Genre.fromJson(x))),
-        prequel: json["Prequel"] == null ? null : List<Genre>.from(json["Prequel"].map((x) => Genre.fromJson(x))),
-        other: json["Other"] == null ? null : List<Genre>.from(json["Other"].map((x) => Genre.fromJson(x))),
-        sequel: json["Sequel"] == null ? null : List<Genre>.from(json["Sequel"].map((x) => Genre.fromJson(x))),
+  Map<String, dynamic> toJson() => {};
+}
+
+class Producer {
+  Producer({
+    required this.malId,
+    required this.type,
+    required this.name,
+    required this.url,
+  });
+
+  int malId;
+  String type;
+  String name;
+  String url;
+
+  factory Producer.fromJson(Map<String, dynamic> json) => Producer(
+        malId: json["mal_id"],
+        type: json["type"],
+        name: json["name"],
+        url: json["url"],
       );
 
   Map<String, dynamic> toJson() => {
-        "Adaptation": List<dynamic>.from(adaptation.map((x) => x.toJson())),
-        "Side story": List<dynamic>.from(sideStory.map((x) => x.toJson())),
-        "Summary": List<dynamic>.from(summary.map((x) => x.toJson())),
-        "Prequel": List<dynamic>.from(prequel.map((x) => x.toJson())),
-        "Other": List<dynamic>.from(other.map((x) => x.toJson())),
+        "mal_id": malId,
+        "type": type,
+        "name": name,
+        "url": url,
       };
 }
 
-class EnumValues<T> {
-  Map<String, T> map;
-  Map<T, String> reverseMap;
+class Genre {
+  Genre({
+    required this.malId,
+    required this.type,
+    required this.name,
+    required this.url,
+  });
 
-  EnumValues(this.map);
+  int malId;
+  String type;
+  String name;
+  String url;
 
-  Map<T, String> get reverse {
-    if (reverseMap == null) {
-      reverseMap = map.map((k, v) => new MapEntry(v, k));
+  factory Genre.fromJson(Map<String, dynamic> json) => Genre(
+        malId: json["mal_id"],
+        type: json["type"],
+        name: json["name"],
+        url: json["url"],
+      );
+
+  Map<String, dynamic> toJson() => {
+        "mal_id": malId,
+        "type": type,
+        "name": name,
+        "url": url,
+      };
+}
+
+extension FirstOrNullExtension<T> on Iterable<T> {
+  T? get firstOrNull {
+    final iterator = this.iterator;
+    if (iterator.moveNext()) {
+      return iterator.current;
     }
-    return reverseMap;
+    return null;
   }
 }

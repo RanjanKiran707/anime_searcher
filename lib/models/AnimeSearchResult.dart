@@ -6,69 +6,87 @@ import 'dart:convert';
 
 class AnimeSearchResults {
   AnimeSearchResults({
-    this.requestHash,
-    this.requestCached,
-    this.requestCacheExpiry,
-    this.results,
-    this.lastPage,
+    required this.pagination,
+    required this.data,
   });
 
-  String requestHash;
-  bool requestCached;
-  int requestCacheExpiry;
-  List<Result> results;
-  int lastPage;
+  Pagination pagination;
+  List<Result> data;
 
   factory AnimeSearchResults.fromRawJson(String str) => AnimeSearchResults.fromJson(json.decode(str));
 
   String toRawJson() => json.encode(toJson());
 
   factory AnimeSearchResults.fromJson(Map<String, dynamic> json) => AnimeSearchResults(
-        requestHash: json["request_hash"],
-        requestCached: json["request_cached"],
-        requestCacheExpiry: json["request_cache_expiry"],
-        results: List<Result>.from(json["results"].map((x) => Result.fromJson(x))),
-        lastPage: json["last_page"],
+        pagination: Pagination.fromJson(json["pagination"]),
+        data: List<Result>.from(json["data"].map((x) => Result.fromJson(x))),
       );
 
   Map<String, dynamic> toJson() => {
-        "request_hash": requestHash,
-        "request_cached": requestCached,
-        "request_cache_expiry": requestCacheExpiry,
-        "results": List<dynamic>.from(results.map((x) => x.toJson())),
-        "last_page": lastPage,
+        "pagination": pagination.toJson(),
+        "data": List<dynamic>.from(data.map((x) => x.toJson())),
+      };
+
+  // Helper getter for backwards compatibility
+  List<Result> get results => data;
+  int get lastPage => pagination.lastVisiblePage;
+}
+
+class Pagination {
+  Pagination({
+    required this.lastVisiblePage,
+    required this.hasNextPage,
+    required this.currentPage,
+  });
+
+  int lastVisiblePage;
+  bool hasNextPage;
+  int currentPage;
+
+  factory Pagination.fromJson(Map<String, dynamic> json) => Pagination(
+        lastVisiblePage: json["last_visible_page"] ?? 1,
+        hasNextPage: json["has_next_page"] ?? false,
+        currentPage: json["current_page"] ?? 1,
+      );
+
+  Map<String, dynamic> toJson() => {
+        "last_visible_page": lastVisiblePage,
+        "has_next_page": hasNextPage,
+        "current_page": currentPage,
       };
 }
 
 class Result {
   Result({
-    this.malId,
-    this.url,
-    this.imageUrl,
-    this.title,
+    required this.malId,
+    required this.url,
+    required this.images,
+    required this.title,
     this.airing,
     this.synopsis,
     this.type,
     this.episodes,
     this.score,
-    this.startDate,
+    this.aired,
     this.members,
-    this.rated,
+    this.rating,
   });
 
   int malId;
   String url;
-  String imageUrl;
+  Images images;
   String title;
-  bool airing;
-  String synopsis;
-  Type type;
-  int episodes;
-  double score;
-  DateTime startDate;
+  bool? airing;
+  String? synopsis;
+  String? type;
+  int? episodes;
+  double? score;
+  Aired? aired;
+  int? members;
+  String? rating;
 
-  int members;
-  Rated rated;
+  // Helper getter for backwards compatibility
+  String get imageUrl => images.jpg.imageUrl ?? '';
 
   factory Result.fromRawJson(String str) => Result.fromJson(json.decode(str));
 
@@ -77,52 +95,95 @@ class Result {
   factory Result.fromJson(Map<String, dynamic> json) => Result(
         malId: json["mal_id"],
         url: json["url"],
-        imageUrl: json["image_url"],
+        images: Images.fromJson(json["images"]),
         title: json["title"],
         airing: json["airing"],
         synopsis: json["synopsis"],
-        type: typeValues.map[json["type"]],
+        type: json["type"],
         episodes: json["episodes"],
-        score: json["score"].toDouble(),
-        startDate: DateTime.parse(json["start_date"]),
+        score: json["score"]?.toDouble(),
+        aired: json["aired"] != null ? Aired.fromJson(json["aired"]) : null,
         members: json["members"],
-        rated: ratedValues.map[json["rated"]],
+        rating: json["rating"],
       );
 
   Map<String, dynamic> toJson() => {
         "mal_id": malId,
         "url": url,
-        "image_url": imageUrl,
+        "images": images.toJson(),
         "title": title,
         "airing": airing,
         "synopsis": synopsis,
-        "type": typeValues.reverse[type],
+        "type": type,
         "episodes": episodes,
         "score": score,
-        "start_date": startDate.toIso8601String(),
+        "aired": aired?.toJson(),
         "members": members,
-        "rated": ratedValues.reverse[rated],
+        "rating": rating,
       };
 }
 
-enum Rated { PG_13, G, R, RATED_R }
+class Images {
+  Images({
+    required this.jpg,
+    required this.webp,
+  });
 
-final ratedValues = EnumValues({"G": Rated.G, "PG-13": Rated.PG_13, "R+": Rated.R, "R": Rated.RATED_R});
+  ImageFormat jpg;
+  ImageFormat webp;
 
-enum Type { TV, SPECIAL, MOVIE, OVA }
+  factory Images.fromJson(Map<String, dynamic> json) => Images(
+        jpg: ImageFormat.fromJson(json["jpg"]),
+        webp: ImageFormat.fromJson(json["webp"]),
+      );
 
-final typeValues = EnumValues({"Movie": Type.MOVIE, "OVA": Type.OVA, "Special": Type.SPECIAL, "TV": Type.TV});
-
-class EnumValues<T> {
-  Map<String, T> map;
-  Map<T, String> reverseMap;
-
-  EnumValues(this.map);
-
-  Map<T, String> get reverse {
-    if (reverseMap == null) {
-      reverseMap = map.map((k, v) => new MapEntry(v, k));
-    }
-    return reverseMap;
-  }
+  Map<String, dynamic> toJson() => {
+        "jpg": jpg.toJson(),
+        "webp": webp.toJson(),
+      };
 }
+
+class ImageFormat {
+  ImageFormat({
+    this.imageUrl,
+    this.smallImageUrl,
+    this.largeImageUrl,
+  });
+
+  String? imageUrl;
+  String? smallImageUrl;
+  String? largeImageUrl;
+
+  factory ImageFormat.fromJson(Map<String, dynamic> json) => ImageFormat(
+        imageUrl: json["image_url"],
+        smallImageUrl: json["small_image_url"],
+        largeImageUrl: json["large_image_url"],
+      );
+
+  Map<String, dynamic> toJson() => {
+        "image_url": imageUrl,
+        "small_image_url": smallImageUrl,
+        "large_image_url": largeImageUrl,
+      };
+}
+
+class Aired {
+  Aired({
+    this.from,
+    this.to,
+  });
+
+  DateTime? from;
+  DateTime? to;
+
+  factory Aired.fromJson(Map<String, dynamic> json) => Aired(
+        from: json["from"] != null ? DateTime.parse(json["from"]) : null,
+        to: json["to"] != null ? DateTime.parse(json["to"]) : null,
+      );
+
+  Map<String, dynamic> toJson() => {
+        "from": from?.toIso8601String(),
+        "to": to?.toIso8601String(),
+      };
+}
+

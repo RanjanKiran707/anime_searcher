@@ -11,7 +11,7 @@ class AnimePage extends StatelessWidget {
   final AnimeDetail anime;
   final List<Review> reviews;
 
-  const AnimePage({Key key, this.anime, this.reviews}) : super(key: key);
+  const AnimePage({Key? key, this.anime, this.reviews}) : super(key: key);
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -31,7 +31,7 @@ class AnimePage extends StatelessWidget {
                 20.heightBox,
                 Text(
                   anime.title,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 24,
                     color: Colors.white,
                     fontWeight: FontWeight.w500,

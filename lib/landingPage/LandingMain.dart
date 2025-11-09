@@ -8,7 +8,7 @@ import 'package:anime_search/theme.dart';
 
 class Landing extends StatefulWidget {
   const Landing({
-    Key key,
+    Key? key,
   }) : super(key: key);
 
   @override
@@ -73,7 +73,7 @@ class _LandingState extends State<Landing> {
 
 class BottomButtons extends StatelessWidget {
   const BottomButtons({
-    Key key,
+    Key? key,
   }) : super(key: key);
 
   @override
@@ -91,7 +91,7 @@ class BottomButtons extends StatelessWidget {
               child: Container(
                 child: Material(
                   borderRadius: BorderRadius.circular(20),
-                  color: themeData.accentColor,
+                  color: themeData.colorScheme.secondary,
                   child: InkWell(
                     borderRadius: BorderRadius.circular(20),
                     onTap: () {

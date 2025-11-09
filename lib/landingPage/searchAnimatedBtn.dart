@@ -26,7 +26,7 @@ Route _routeToaniList(List<Result> list) {
 
 class SearchAnimated extends StatefulWidget {
   const SearchAnimated({
-    Key key,
+    Key? key,
   }) : super(key: key);
 
   @override
@@ -55,7 +55,7 @@ class _SearchAnimatedState extends State<SearchAnimated> {
     return Container(
       child: Material(
         borderRadius: BorderRadius.circular(20),
-        color: themeData.accentColor,
+        color: themeData.colorScheme.secondary,
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
           ////The Click which gives List as Per Genres Selected
@@ -64,9 +64,10 @@ class _SearchAnimatedState extends State<SearchAnimated> {
               : () {
                   List<int> genres = LandingBloc().selected;
                   var prefs = Spfbloc().preferences;
+                  if (prefs == null) return;
 
                   String gen = "";
-                  if (genres.length > 0) {
+                  if (genres.isNotEmpty) {
                     gen += genres[0].toString();
                   }
                   for (var i = 1; i < genres.length; i++) {
@@ -74,14 +75,13 @@ class _SearchAnimatedState extends State<SearchAnimated> {
                     gen += genres[i].toString();
                   }
                   print(gen);
-                  Uri uri = Uri.https("api.jikan.moe", "/v3/search/anime/", {
-                    "q": "",
+                  Uri uri = Uri.https("api.jikan.moe", "/v4/anime", {
                     "order_by": "score",
                     "sort": "desc",
-                    "genre": gen,
+                    "genres": gen,
                   });
                   if (prefs.containsKey(uri.toString())) {
-                    var searchRes = AnimeSearchResults.fromRawJson(prefs.getString(uri.toString()));
+                    var searchRes = AnimeSearchResults.fromRawJson(prefs.getString(uri.toString())!);
 
                     Navigator.push(context, _routeToaniList(searchRes.results));
                   } else {
@@ -121,7 +121,7 @@ class _SearchAnimatedState extends State<SearchAnimated> {
               children: [
                 AnimatedSwitcher(
                   child: actual,
-                  duration: Duration(milliseconds: 200),
+                  duration: const Duration(milliseconds: 200),
                 ),
                 5.widthBox,
                 Text("Search", style: themeData.textTheme.headline2),
@@ -133,10 +133,10 @@ class _SearchAnimatedState extends State<SearchAnimated> {
     );
   }
 
-  Future<String> getAnimeList(BuildContext context, Uri uri) async {
+  Future<String?> getAnimeList(BuildContext context, Uri uri) async {
     print(uri);
     try {
-      http.Response response = await http.get(uri).timeout(Duration(seconds: 10));
+      http.Response response = await http.get(uri).timeout(const Duration(seconds: 10));
       print(response.statusCode);
       if (response.statusCode == 200) {
         return response.body;

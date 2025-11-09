@@ -13,7 +13,7 @@ import 'package:http/http.dart' as http;
 class AnimeCard extends StatelessWidget {
   final Result anime;
 
-  const AnimeCard({Key key, this.anime}) : super(key: key);
+  const AnimeCard({Key? key, required this.anime}) : super(key: key);
   Future<void> buildLoading(BuildContext context) {
     return showDialog(
       context: context,
@@ -39,13 +39,14 @@ class AnimeCard extends StatelessWidget {
   }
 
   onTap(BuildContext context) {
-    SharedPreferences prefs = Spfbloc().preferences;
+    SharedPreferences? prefs = Spfbloc().preferences;
+    if (prefs == null) return;
     print(anime.malId);
-    Uri uriRev = Uri.https("api.jikan.moe", "/v3/anime/${anime.malId}/reviews/");
-    Uri uriAnime = Uri.https("api.jikan.moe", "/v3/anime/${anime.malId}");
+    Uri uriRev = Uri.https("api.jikan.moe", "/v4/anime/${anime.malId}/reviews");
+    Uri uriAnime = Uri.https("api.jikan.moe", "/v4/anime/${anime.malId}");
     if (prefs.containsKey(uriRev.toString()) && prefs.containsKey(uriAnime.toString())) {
-      AnimeDetail anime = AnimeDetail.fromRawJson(prefs.getString(uriAnime.toString()));
-      AnimeReviewResponse animeReviewResponse = AnimeReviewResponse.fromRawJson(prefs.getString(uriRev.toString()));
+      AnimeDetail anime = AnimeDetail.fromRawJson(prefs.getString(uriAnime.toString())!);
+      AnimeReviewResponse animeReviewResponse = AnimeReviewResponse.fromRawJson(prefs.getString(uriRev.toString())!);
 
       if (animeReviewResponse.reviews.length > 5) {
         animeReviewResponse.reviews = animeReviewResponse.reviews.sublist(0, 5);
@@ -127,24 +128,24 @@ class AnimeCard extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
-                        anime.type.toString().text.color(Colors.white).size(14).make(),
+                        (anime.type ?? 'N/A').text.color(Colors.white).size(14).make(),
                         10.widthBox,
-                        anime.startDate.toString().substring(0, 4).text.color(Colors.white).size(14).make(),
+                        (anime.aired?.from?.year.toString() ?? 'N/A').text.color(Colors.white).size(14).make(),
                         10.widthBox,
-                        anime.score.toString().text.white.size(14).make(),
+                        (anime.score?.toString() ?? 'N/A').text.white.size(14).make(),
                         10.widthBox,
-                        Icon(
+                        const Icon(
                           Icons.person,
                           size: 20,
-                          color: Vx.white,
+                          color: Colors.white,
                         ),
-                        formatter.format(anime.members).text.white.size(14).make(),
+                        formatter.format(anime.members ?? 0).text.white.size(14).make(),
                       ],
                     ),
                     10.heightBox,
                     Text(
-                      anime.synopsis,
-                      style: TextStyle(
+                      anime.synopsis ?? '',
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 14,
                         fontWeight: FontWeight.normal,

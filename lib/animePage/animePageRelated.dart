@@ -6,12 +6,12 @@ import 'package:velocity_x/velocity_x.dart';
 class AnimePageRelated extends StatelessWidget {
   final AnimeDetail anime;
 
-  const AnimePageRelated({Key key, this.anime}) : super(key: key);
+  const AnimePageRelated({Key? key, this.anime}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: themeData.accentColor,
+      color: themeData.colorScheme.secondary,
       child: ExpansionTile(
         title: Text("o"),
         leading: Text(
@@ -40,7 +40,7 @@ class RelatedSubs extends StatelessWidget {
   final List<Genre> list;
   final String name;
 
-  const RelatedSubs({Key key, this.list, this.name}) : super(key: key);
+  const RelatedSubs({Key? key, this.list, this.name}) : super(key: key);
   @override
   Widget build(BuildContext context) {
     return Column(

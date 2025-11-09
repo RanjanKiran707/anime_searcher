@@ -9,7 +9,7 @@ import 'package:velocity_x/velocity_x.dart';
 
 class AnimePageExpansions extends StatelessWidget {
   const AnimePageExpansions({
-    Key key,
+    Key? key,
     @required this.anime,
     @required this.reviews,
   }) : super(key: key);

@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 class AnimeList extends StatelessWidget {
   final List<Result> list;
 
-  const AnimeList({Key key, this.list}) : super(key: key);
+  const AnimeList({Key? key, this.list}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
